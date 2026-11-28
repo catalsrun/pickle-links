@@ -39,8 +39,8 @@ header{background:var(--navy);margin:0 -14px;padding:calc(12px + env(safe-area-i
   box-shadow:0 1px 0 var(--line)}
 .frow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
 .frow::-webkit-scrollbar{display:none}
-.fb{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#475467;font-family:inherit;font-size:11px;font-weight:800;
-  padding:7px 11px;border-radius:99px;letter-spacing:-.3px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:4px}
+.fb{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#475467;font-family:inherit;font-size:10.5px;font-weight:800;
+  padding:7px 9px;border-radius:99px;letter-spacing:-.3px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:4px}
 .fb em{font-style:normal;color:var(--dim2);font-weight:800;font-size:9.5px}
 .fb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .fb.on em{color:#9DB0CE}
@@ -416,13 +416,13 @@ function card(ev, i) {
       <div class="fnm"><div class="n">${st.name}</div><div class="c">${st.tk} · 1분 뒤 ${(ev.net > 0 ? '+' : '') + ev.net.toFixed(1)}%</div></div>
       <div class="fpct ${pxUp(ev.pct)}">${(ev.pct > 0 ? '+' : '') + ev.pct.toFixed(1)}<small>%</small></div>
     </div>
+    ${lead ? `<div class="flead" style="margin-top:6px">🕵️ ${leadLine(ev)}</div>` : ''}
     <div class="chart">${cardChart(ev)}</div>
     <div class="ffacts"><span>1분 <b>${(ev.pct > 0 ? '+' : '') + ev.pct.toFixed(1)}%</b></span><span class="sep">·</span>
       <span>거래대금 <b>${fmtVal(st, ev.v)}</b></span><span class="sep">·</span>
       <span><b>${fmtVol(st, se.shares60)}</b></span><span class="sep">·</span>
       <span>평균 <b>${fmtMult(ev.mult)}</b></span></div>
     <div class="ffile"><span class="tag ${tagCls}">${f.src}</span><span>${f.head}</span></div>
-    ${lead ? `<div class="flead">🕵️ ${leadLine(ev)}</div>` : ''}
   </article>`;
 }
 
