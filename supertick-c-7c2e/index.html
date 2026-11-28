@@ -148,6 +148,22 @@ svg#dch{display:block;width:100%;height:auto;touch-action:pan-y}
 .quote .qh{display:flex;align-items:center;justify-content:space-between;font-family:-apple-system,sans-serif;font-size:8.5px;color:#8FA6C9;letter-spacing:.6px;margin-bottom:6px;font-weight:800}
 .quote .qh b{color:#FFD166}
 
+/* ---- chart mode bar + split zones ---- */
+.chbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 3px}
+.zl{display:flex;align-items:center;gap:3px;font-size:7.2px;min-width:0;overflow:hidden}
+.zl i{font-style:normal;padding:1.5px 4px;border-radius:4px;background:#F1F4F9;color:#667085;border:1px solid #E6EAF2;font-weight:900;white-space:nowrap;letter-spacing:-.2px}
+.zl i.l{background:#FDF3E3;color:#9A5B00;border-color:#F3E2C4}
+.zl i.r{background:#E9F7EF;color:#0B7A4B;border-color:#CDEBD9}
+.zl i.r.dn{background:#FDEBEF;color:#B3133A;border-color:#F7D3DB}
+.zl i.t0{background:var(--navy);color:#fff;border-color:var(--navy)}
+.zl b{color:#667085;font-weight:900;font-size:7px;letter-spacing:-.2px;white-space:nowrap}
+.chseg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#F7F9FC;flex:0 0 auto}
+.chseg button{border:0;background:transparent;font-family:inherit;font-size:8.6px;font-weight:900;color:#667085;padding:4.5px 7px;cursor:pointer;letter-spacing:-.3px}
+.chseg button.on{background:var(--navy);color:#fff}
+.zhn{font-size:7.2px;font-weight:900;fill:#667085;letter-spacing:-.1px}
+.zrng{font-size:6.7px;font-weight:800;fill:#8A94A6;letter-spacing:-.2px}
+.zbrg{fill:#0B1B3A}
+
 /* ---- event pins (svg) ---- */
 .pin .pdot{transition:stroke-width .12s}
 .pin.sel .halo{opacity:.85}
@@ -447,10 +463,16 @@ function series(ev) {
   const closes = new Array(n), opens = new Array(n), highs = new Array(n), lows = new Array(n), vol = new Array(n);
 
   const drift = Math.pow(p59 / pStart, 1 / 59) - 1;
+  const raw = new Array(60);
   let cur = pStart;
   for (let i = 0; i < 60; i++) {
     if (i > 0) cur = cur * (1 + drift + (r() - 0.5) * 2 * st.vola);
-    const c = i === 59 ? p59 : cur;
+    raw[i] = cur;
+  }
+  /* T-1m 종가가 정확히 p59에 닿도록 누적 편차를 60분에 나눠 반영 — 마지막 분 절벽 방지 */
+  const fix = Math.pow(p59 / raw[59], 1 / 59);
+  for (let i = 0; i < 60; i++) {
+    const c = i === 59 ? p59 : raw[i] * Math.pow(fix, i);
     const o = i === 0 ? pStart * (1 - r() * 0.0015) : closes[i - 1];
     closes[i] = c; opens[i] = o;
     const hi = Math.max(o, c), lo = Math.min(o, c);
@@ -572,32 +594,54 @@ const pxUp = v => (v > 0 ? 'up' : v < 0 ? 'down' : 'flat');
 
 let vFilter = 'all', sFilter = 'all';
 
-/* ---------- card chart (with event dots) ---------- */
+/* ---------- 공통: 구간 min/max → 독립 스케일 범위 ---------- */
+function rangeOf(se, a, b) {
+  let hi = -1e18, lo = 1e18;
+  for (let i = a; i <= b; i++) { hi = Math.max(hi, se.highs[i]); lo = Math.min(lo, se.lows[i]); }
+  const pad = (hi - lo) * .12 || hi * .01;
+  return { hi: hi + pad, lo: lo - pad, rawHi: hi, rawLo: lo };
+}
+
+/* ---------- card chart: 전 60분 / T=0 점프 갭 / 후 60분 분리 스케일 ---------- */
 function cardChart(ev) {
   const st = ev.st, se = series(ev), rows = dayEvents(ev);
   const W = 336, PT = 27, PH = 50, VT = 84, VH = 16, H = 104;
-  const n = 120, x = i => 2 + (i * (W - 4)) / (n - 1);
-  const pad = (se.hi - se.lo) * .12 || se.hi * .01;
-  const yMax = se.hi + pad, yMin = se.lo - pad;
-  const y = v => PT + ((yMax - v) / (yMax - yMin)) * PH;
-  const vMax = Math.max(...se.vol) * 1.15;
-  const vy = v => VT + VH - Math.pow(v / vMax, .62) * VH;
-  const x0 = x(60);
+  const gap = 5, x0 = 2 + (60 * (W - 4)) / 119;
+  const LX0 = 2, LX1 = x0 - gap / 2, RX0 = x0 + gap / 2, RX1 = W - 2;
+  const xL = i => LX0 + (i * (LX1 - LX0)) / 59;
+  const xR = i => RX0 + ((i - 61) * (RX1 - RX0)) / 58;
+  const x = i => (i <= 59 ? xL(i) : i >= 61 ? xR(i) : x0);
+  const RL = rangeOf(se, 0, 59), RR = rangeOf(se, 61, 119);
+  const yL = v => PT + ((RL.hi - v) / (RL.hi - RL.lo)) * PH;
+  const yR = v => PT + ((RR.hi - v) / (RR.hi - RR.lo)) * PH;
+  const vML = Math.max(...se.vol.slice(0, 60)) * 1.15, vMR = Math.max(...se.vol.slice(61)) * 1.15;
+  const vyL = v => VT + VH - Math.sqrt(v / vML) * VH;
+  const vyR = v => VT + VH - Math.sqrt(v / vMR) * VH;
+  const jc = ev.pct >= 0 ? '#E11D48' : '#1D4ED8';
   let g = '';
-  g += `<rect class="zpr" x="${x(0)}" y="${PT - 4}" width="${x0 - x(0)}" height="${VT + VH - PT + 4}"/>`;
-  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${x0}" y="${PT - 4}" width="${x(119) - x0}" height="${VT + VH - PT + 4}"/>`;
-  g += `<text class="zlb" x="${x(0) + 2}" y="${PT - 8}">T-60m 선행</text>`;
-  g += `<text class="zlb" x="${x(119) - 1}" y="${PT - 8}" text-anchor="end">T+60m 결과</text>`;
-  for (let i = 0; i < n; i++) {
+  g += `<rect class="zpr" x="${xL(0) - 2.5}" y="${PT - 4}" width="${(LX1 + 1.5) - (xL(0) - 2.5)}" height="${VT + VH - PT + 4}"/>`;
+  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${RX0 - 1.5}" y="${PT - 4}" width="${(xR(119) + 2) - (RX0 - 1.5)}" height="${VT + VH - PT + 4}"/>`;
+  g += `<text class="zlb" x="${xL(0)}" y="${PT - 8}">T-60m 선행</text>`;
+  g += `<text class="zlb" x="${xR(119)}" y="${PT - 8}" text-anchor="end">T+60m 결과</text>`;
+  g += `<line x1="${x0.toFixed(1)}" y1="${PT - 2}" x2="${x0.toFixed(1)}" y2="${VT + VH}" stroke="#D6DCE8" stroke-width="1" stroke-dasharray="1.5 2"/>`;
+  for (let i = 0; i < 120; i++) {
+    if (i === 60) continue;
     const isUp = se.closes[i] >= se.opens[i];
-    const bw = i === 60 ? 3.4 : 1.9;
+    const bw = 2.1, vy = i < 60 ? vyL : vyR, yv = i < 60 ? yL : yR;
     g += `<rect class="${isUp ? 'vu' : 'vd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${vy(se.vol[i]).toFixed(1)}" width="${bw}" height="${Math.max(.5, VT + VH - vy(se.vol[i])).toFixed(1)}"/>`;
-    g += `<line x1="${x(i).toFixed(1)}" y1="${y(se.highs[i]).toFixed(1)}" x2="${x(i).toFixed(1)}" y2="${y(se.lows[i]).toFixed(1)}" stroke="${isUp ? 'var(--up)' : 'var(--down)'}" stroke-width=".7" opacity=".75"/>`;
-    const yo = y(se.opens[i]), yc = y(se.closes[i]);
+    g += `<line x1="${x(i).toFixed(1)}" y1="${yv(se.highs[i]).toFixed(1)}" x2="${x(i).toFixed(1)}" y2="${yv(se.lows[i]).toFixed(1)}" stroke="${isUp ? 'var(--up)' : 'var(--down)'}" stroke-width=".7" opacity=".75"/>`;
+    const yo = yv(se.opens[i]), yc = yv(se.closes[i]);
     g += `<rect class="${isUp ? 'cu' : 'cd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${bw}" height="${Math.max(.7, Math.abs(yc - yo)).toFixed(1)}"/>`;
   }
-  g += `<line class="t0c" x1="${x0.toFixed(1)}" y1="${PT - 4}" x2="${x0.toFixed(1)}" y2="${VT + VH}"/>`;
-  g += `<circle cx="${x0.toFixed(1)}" cy="${y(se.closes[60]).toFixed(1)}" r="2.4" fill="#E11D48" stroke="#fff" stroke-width="1"/>`;
+  g += `<rect x="${(x0 - 2).toFixed(1)}" y="${VT}" width="4" height="${VH}" fill="${jc}" opacity=".8"/>`;
+  const a1 = PT + 15, a2 = PT + 34;
+  if (ev.pct >= 0) {
+    g += `<line x1="${x0.toFixed(1)}" y1="${a2}" x2="${x0.toFixed(1)}" y2="${a1 + 4.5}" stroke="${jc}" stroke-width="2" stroke-linecap="round"/>`;
+    g += `<path d="M${(x0 - 3).toFixed(1)},${a1 + 5.5} L${(x0 + 3).toFixed(1)},${a1 + 5.5} L${x0.toFixed(1)},${a1} Z" fill="${jc}"/>`;
+  } else {
+    g += `<line x1="${x0.toFixed(1)}" y1="${a1}" x2="${x0.toFixed(1)}" y2="${a2 - 4.5}" stroke="${jc}" stroke-width="2" stroke-linecap="round"/>`;
+    g += `<path d="M${(x0 - 3).toFixed(1)},${a2 + 0.5} L${(x0 + 3).toFixed(1)},${a2 + 0.5} L${x0.toFixed(1)},${a2 + 6} Z" fill="${jc}"/>`;
+  }
   /* event dots: 2 lanes so close-in-time events never overlap */
   const laneEnd = [-99, -99];
   rows.forEach(r => {
@@ -606,10 +650,11 @@ function cardChart(ev) {
     while (L < 1 && px - laneEnd[L] < 6.5) L++;
     laneEnd[L] = px;
     const cy = 6.5 + L * 7;
-    g += `<line x1="${px.toFixed(1)}" y1="${(cy + 2.4).toFixed(1)}" x2="${px.toFixed(1)}" y2="${y(se.closes[r.i]).toFixed(1)}" stroke="${r.color}" stroke-width=".5" opacity=".4"/>`;
+    const py = r.i <= 59 ? yL(se.closes[r.i]) : yR(se.closes[r.i]);
+    if (r.i !== 60) g += `<line x1="${px.toFixed(1)}" y1="${(cy + 2.4).toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${r.color}" stroke-width=".5" opacity=".4"/>`;
     g += `<circle cx="${px.toFixed(1)}" cy="${cy}" r="2.6" fill="${r.color}" stroke="#fff" stroke-width=".7"/>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.name} 전후 1시간 1분봉과 당일 이벤트 ${rows.length}개">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.name} 전후 1시간 1분봉(전·후 60분 분리 스케일)과 당일 이벤트 ${rows.length}개">${g}</svg>`;
 }
 
 /* ---------- card ---------- */
@@ -657,11 +702,93 @@ function renderList() {
   }));
 }
 
-/* ---------- detail chart (event pins on exact minute) ---------- */
+/* ---------- detail chart: 분리 확대(기본) / 통합 ---------- */
 const DS = { geo: null, se: null, st: null, ev: null, rows: null, sel: -1, pins: [] };
 const LANE_Y = [11, 27, 43];
+const LANE_S = [26, 42];
+const SPLIT = { W: 342, PT: 54, PH: 100, VT: 159, VH: 29, H: 194, LX0: 4, LX1: 144, BX0: 147, BX1: 199, RX0: 202, RX1: 338 };
+let chartMode = 'split';
 
-function detailChart(ev, rows) {
+const rngTxt = (st, r) => (st.cur === 'USD' ? `$${r.rawLo.toFixed(2)} ~ $${r.rawHi.toFixed(2)}` : `${nf(r.rawLo)} ~ ${nf(r.rawHi)}`) + ` · ${((r.rawHi / r.rawLo - 1) * 100).toFixed(1)}%`;
+function chartLegend(ev) {
+  if (chartMode !== 'split') return `<i>전체 120분</i><b>단일 스케일</b>`;
+  return `<i class="l">전 60분</i><i class="t0">T=0</i><i class="r${ev && ev.net < 0 ? ' dn' : ''}">후 60분</i><b>독립 스케일</b>`;
+}
+
+function detailSplit(ev, rows) {
+  const st = ev.st, se = series(ev);
+  const { W, PT, PH, VT, VH, H, LX0, LX1, BX0, BX1, RX0, RX1 } = SPLIT;
+  const bx = (BX0 + BX1) / 2;
+  const xL = i => LX0 + (i * (LX1 - LX0)) / 59;
+  const xR = i => RX0 + ((i - 61) * (RX1 - RX0)) / 58;
+  const x = i => (i <= 59 ? xL(i) : i >= 61 ? xR(i) : bx);
+  const RL = rangeOf(se, 0, 59), RR = rangeOf(se, 61, 119);
+  const yL = v => PT + ((RL.hi - v) / (RL.hi - RL.lo)) * PH;
+  const yR = v => PT + ((RR.hi - v) / (RR.hi - RR.lo)) * PH;
+  const yAt = (i, v) => (i <= 59 ? yL(v) : yR(v));
+  const vML = Math.max(...se.vol.slice(0, 60)) * 1.12, vMR = Math.max(...se.vol.slice(61)) * 1.12;
+  const vyL = v => VT + VH - Math.pow(v / vML, .62) * VH;
+  const vyR = v => VT + VH - Math.pow(v / vMR, .62) * VH;
+  const jc = ev.pct >= 0 ? '#FF5470' : '#7BA0FF';
+  const ztop = PT - 4, zh = VT + VH - PT + 4;
+  let g = '';
+  g += `<rect class="zpr" x="${LX0 - 2.5}" y="${ztop}" width="${(LX1 + 1.5) - (LX0 - 2.5)}" height="${zh}" rx="5"/>`;
+  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${RX0 - 1.5}" y="${ztop}" width="${(RX1 + 1.5) - (RX0 - 1.5)}" height="${zh}" rx="5"/>`;
+  g += `<text class="zhn" x="${LX0 + 1}" y="8">T-60m 선행 60분</text>`;
+  g += `<text class="zhn" x="${RX1 + 1}" y="8" text-anchor="end">T+60m 결과 60분</text>`;
+  g += `<text class="zhn" x="${bx}" y="8" text-anchor="middle" fill="#B3133A">⚡ T=0 점프</text>`;
+  g += `<text class="zrng" x="${LX0 + 1}" y="16.5">${rngTxt(st, RL)}</text>`;
+  g += `<text class="zrng" x="${RX1 + 1}" y="16.5" text-anchor="end">${rngTxt(st, RR)}</text>`;
+  g += `<line x1="${LX0}" y1="${PT + PH / 2}" x2="${LX1}" y2="${PT + PH / 2}" stroke="#E7EBF2" stroke-width="1"/>`;
+  g += `<line x1="${RX0}" y1="${PT + PH / 2}" x2="${RX1}" y2="${PT + PH / 2}" stroke="#E7EBF2" stroke-width="1"/>`;
+  for (let i = 0; i < 120; i++) {
+    if (i === 60) continue;
+    const isUp = se.closes[i] >= se.opens[i];
+    const bw = 1.9, vy = i < 60 ? vyL : vyR, yv = i < 60 ? yL : yR;
+    g += `<rect class="${isUp ? 'vu' : 'vd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${vy(se.vol[i]).toFixed(1)}" width="${bw}" height="${Math.max(.5, VT + VH - vy(se.vol[i])).toFixed(1)}"/>`;
+    g += `<line x1="${x(i).toFixed(1)}" y1="${yv(se.highs[i]).toFixed(1)}" x2="${x(i).toFixed(1)}" y2="${yv(se.lows[i]).toFixed(1)}" stroke="${isUp ? 'var(--up)' : 'var(--down)'}" stroke-width=".75" opacity=".78"/>`;
+    const yo = yv(se.opens[i]), yc = yv(se.closes[i]);
+    g += `<rect class="${isUp ? 'cu' : 'cd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${bw}" height="${Math.max(.7, Math.abs(yc - yo)).toFixed(1)}"/>`;
+  }
+  /* 중앙 브릿지: 1분 점프 패널 */
+  g += `<rect class="zbrg" x="${BX0}" y="${ztop}" width="${BX1 - BX0}" height="${zh}" rx="7"/>`;
+  g += `<text x="${bx}" y="78" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff" letter-spacing="-.8">${sg(ev.pct)}</text>`;
+  g += `<text x="${bx}" y="92" text-anchor="middle" font-size="6.8" font-weight="800" fill="#9DB0CE">1분 수퍼틱</text>`;
+  g += `<text x="${bx}" y="106" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${fmtVal(st, ev.v)}</text>`;
+  if (ev.pct >= 0) {
+    g += `<line x1="${bx}" y1="150" x2="${bx}" y2="128" stroke="${jc}" stroke-width="4.6" stroke-linecap="round"/>`;
+    g += `<path d="M${bx - 5},129 L${bx + 5},129 L${bx},117 Z" fill="${jc}"/>`;
+  } else {
+    g += `<line x1="${bx}" y1="117" x2="${bx}" y2="139" stroke="${jc}" stroke-width="4.6" stroke-linecap="round"/>`;
+    g += `<path d="M${bx - 5},138 L${bx + 5},138 L${bx},150 Z" fill="${jc}"/>`;
+  }
+  g += `<rect x="${bx - 7}" y="${VT}" width="14" height="${VH}" rx="1.5" fill="#F59E0B" opacity=".92"/>`;
+  g += `<rect x="${bx - 18.5}" y="${VT + 2}" width="37" height="10" rx="3" fill="#0B1B3A"/>`;
+  g += `<text x="${bx}" y="${VT + 9.6}" text-anchor="middle" font-size="6.3" font-weight="900" fill="#FFD166">MAX ${fmtMult(ev.mult)}</text>`;
+  /* 이벤트 핀: 구간별 레인, T=0은 브릿지 상단 */
+  const laneL = [-999, -999], laneR = [-999, -999], pins = [];
+  rows.forEach((r, k) => {
+    const px = x(r.i);
+    let cy;
+    if (r.i === 60) cy = PT - 2;
+    else {
+      const arr = r.i < 60 ? laneL : laneR;
+      let L = 0;
+      while (L < LANE_S.length - 1 && px - arr[L] < 16) L++;
+      arr[L] = px;
+      cy = LANE_S[L];
+    }
+    pins.push({ x: px, cy });
+    if (r.i !== 60) g += `<line x1="${px.toFixed(1)}" y1="${(cy + 6.6).toFixed(1)}" x2="${px.toFixed(1)}" y2="${yAt(r.i, se.closes[r.i]).toFixed(1)}" stroke="${r.color}" stroke-width=".6" stroke-dasharray="1.5 2" opacity=".45"/>`;
+    g += `<g class="pin" data-k="${k}"><circle class="halo" cx="${px.toFixed(1)}" cy="${cy}" r="10" fill="none" stroke="${r.color}" stroke-width="1.3" opacity="0"/><circle class="pdot" cx="${px.toFixed(1)}" cy="${cy}" r="6.6" fill="${r.color}" stroke="#fff" stroke-width="1.6"/><text x="${px.toFixed(1)}" y="${(cy + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="900" fill="#fff">${k + 1}</text></g>`;
+  });
+  const stepL = (LX1 - LX0) / 59, stepR = (RX1 - RX0) / 58;
+  const toIdx = vx => vx < BX0 ? clamp(Math.round((vx - LX0) / stepL), 0, 59)
+    : vx > BX1 ? clamp(61 + Math.round((vx - RX0) / stepR), 61, 119) : 60;
+  return { inner: g, W, H, pins, geo: { x, yAt, W, H, PT, VT, VH, mode: 'split', toIdx } };
+}
+
+function detailUni(ev, rows) {
   const st = ev.st, se = series(ev);
   const W = 342, PT = 56, PH = 104, VT = 170, VH = 32, H = 208;
   const n = 120, x = i => 3 + (i * (W - 6)) / (n - 1);
@@ -684,20 +811,15 @@ function detailChart(ev, rows) {
     g += `<rect class="${isUp ? 'cu' : 'cd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${bw}" height="${Math.max(.7, Math.abs(yc - yo)).toFixed(1)}"/>`;
   }
   g += `<line class="t0c" x1="${x0.toFixed(1)}" y1="${PT - 4}" x2="${x0.toFixed(1)}" y2="${VT + VH}"/>`;
-  g += `<circle id="cdot" cx="${x0.toFixed(1)}" cy="${y(se.closes[60]).toFixed(1)}" r="3" fill="#E11D48" stroke="#fff" stroke-width="1.4"/>`;
-  g += `<line id="cx" x1="${x0.toFixed(1)}" y1="${PT}" x2="${x0.toFixed(1)}" y2="${VT + VH}" stroke="#0B1B3A" stroke-width=".8" stroke-dasharray="2 2" opacity=".45"/>`;
-  g += `<line id="ch" x1="0" y1="${y(se.closes[60]).toFixed(1)}" x2="${W}" y2="${y(se.closes[60]).toFixed(1)}" stroke="#0B1B3A" stroke-width=".8" stroke-dasharray="2 2" opacity=".2"/>`;
-
   /* ---- event pins: exact minute x, staggered lanes so pins never overlap ---- */
-  const laneEnd = [-999, -999, -999];
-  DS.pins = [];
+  const laneEnd = [-999, -999, -999], pins = [];
   rows.forEach((r, k) => {
     const px = x(r.i);
     let L = 0;
     while (L < LANE_Y.length - 1 && px - laneEnd[L] < 20) L++;
     laneEnd[L] = px;
     const cy = LANE_Y[L], yc = y(se.closes[r.i]);
-    DS.pins.push({ x: px, cy });
+    pins.push({ x: px, cy });
     g += `<g class="pin" data-k="${k}">
       <line x1="${px.toFixed(1)}" y1="${(cy + 7).toFixed(1)}" x2="${px.toFixed(1)}" y2="${yc.toFixed(1)}" stroke="${r.color}" stroke-width=".6" stroke-dasharray="1.5 2" opacity=".5"/>
       <circle class="halo" cx="${px.toFixed(1)}" cy="${cy}" r="10.5" fill="none" stroke="${r.color}" stroke-width="1.3" opacity="0"/>
@@ -705,11 +827,76 @@ function detailChart(ev, rows) {
       <text x="${px.toFixed(1)}" y="${(cy + 2.8).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${k + 1}</text>
     </g>`;
   });
+  const toIdx = vx => clamp(Math.round(((vx - 3) / (W - 6)) * 119), 0, 119);
+  return { inner: g, W, H, pins, geo: { x, yAt: (i, v) => y(v), W, H, PT, VT, VH, mode: 'uni', toIdx } };
+}
 
-  g += `<rect id="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent" style="touch-action:pan-y"/>`;
-  DS.geo = { x, y, W, H, n, vy, VT, VH, PT };
-  DS.se = se; DS.st = st; DS.ev = ev; DS.rows = rows;
-  return g;
+function withCrosshair(built) {
+  const { PT, VT, VH, W } = built.geo;
+  return built.inner
+    + `<line id="cx" x1="0" y1="${PT - 4}" x2="0" y2="${VT + VH}" stroke="#0B1B3A" stroke-width=".8" stroke-dasharray="2 2" opacity=".45"/>`
+    + `<line id="ch" x1="0" y1="0" x2="${W}" y2="0" stroke="#0B1B3A" stroke-width=".8" stroke-dasharray="2 2" opacity=".2"/>`
+    + `<circle id="cdot" cx="0" cy="0" r="3" fill="#E11D48" stroke="#fff" stroke-width="1.4"/>`
+    + `<rect id="hit" x="0" y="0" width="${W}" height="${built.H}" fill="transparent" style="touch-action:pan-y"/>`;
+}
+
+function syncModeUI() {
+  $$('#chseg button').forEach(b => b.classList.toggle('on', b.dataset.m === chartMode));
+  const zl = $('#zl');
+  if (zl) zl.innerHTML = chartLegend(DS.ev);
+}
+
+function renderChart(focusK) {
+  const ev = DS.ev, rows = DS.rows, svg = $('#dch');
+  if (!ev || !svg) return;
+  const built = chartMode === 'split' ? detailSplit(ev, rows) : detailUni(ev, rows);
+  DS.geo = built.geo; DS.pins = built.pins;
+  svg.setAttribute('viewBox', `0 0 ${built.W} ${built.H}`);
+  svg.setAttribute('aria-label', `${ev.st.name} 전후 1시간 1분봉과 당일 이벤트 ${rows.length}개` + (chartMode === 'split' ? ' · 전·후 60분 분리 확대' : ''));
+  svg.innerHTML = withCrosshair(built);
+  bindHit(svg);
+  syncModeUI();
+  const def = rows.findIndex(r => r.o === 0);
+  const k = focusK === undefined || focusK === null ? (DS.sel >= 0 ? DS.sel : def) : focusK;
+  selectEvent(k >= 0 ? k : 0);
+}
+
+function bindHit(svg) {
+  const hit = $('#hit');
+  if (!hit) return;
+  const geo = DS.geo;
+  const toIdx = e => {
+    const r = svg.getBoundingClientRect();
+    return geo.toIdx(clamp(((e.clientX - r.left) / r.width) * geo.W, 0, geo.W));
+  };
+  const pinAt = e => {
+    const r = svg.getBoundingClientRect();
+    const vx = ((e.clientX - r.left) / r.width) * geo.W;
+    const vyp = ((e.clientY - r.top) / r.height) * geo.H;
+    let best = -1, bd = 1e9;
+    DS.pins.forEach((p, k) => {
+      const d = Math.hypot(p.x - vx, (p.cy - vyp) * 0.8); /* pins sit in a shallow band: bias y */
+      if (d < bd) { bd = d; best = k; }
+    });
+    return bd <= 13 ? best : -1;
+  };
+  let drag = false;
+  const scrub = i => {
+    setReadout(i);
+    paintSel(DS.rows.findIndex(r => r.i === i));
+  };
+  hit.addEventListener('pointerdown', e => {
+    const pk = pinAt(e);
+    if (pk >= 0) { selectEvent(pk); return; }
+    drag = true;
+    hit.setPointerCapture && hit.setPointerCapture(e.pointerId);
+    scrub(toIdx(e));
+  });
+  hit.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse') scrub(toIdx(e)); });
+  hit.addEventListener('pointerup', () => drag = false);
+  hit.addEventListener('pointercancel', () => drag = false);
+  hit.addEventListener('pointerleave', () => drag = false);
+  $$('#evtl .erow').forEach(el => { el.onclick = () => selectEvent(+el.dataset.k); });
 }
 
 function evRow(ev, r, k) {
@@ -739,8 +926,9 @@ function openDetail(code, focusK) {
       ${lead ? `<span class="bigstamp lead">🕵️ ${leadLine(ev)}</span>` : `<span class="bigstamp fade" style="font-size:11px;padding:6px 10px">${f.kind === 'none' ? '당일 공시 없음 · 수급 추정' : '공시 전 특이 수급 없음'}</span>`}
     </div>
     <div class="dcard">
+      <div class="chbar"><div class="zl" id="zl">${chartLegend(ev)}</div><div class="chseg" id="chseg"><button data-m="split">분리 확대</button><button data-m="uni">통합</button></div></div>
       <div class="cread"><span id="crT">${se.times[60]}</span><b id="crP">${fmtPx(st, se.closes[60])}</b><span class="c" id="crC">${sg2(ev.pct)}</span><span class="v" id="crV">${fmtVol(st, se.vol[60])} · ${fmtVal(st, ev.v)}</span></div>
-      <div class="cwrap"><svg id="dch" viewBox="0 0 342 208" role="img" aria-label="${st.name} 전후 1시간 1분봉과 당일 이벤트 ${rows.length}개">${detailChart(ev, rows)}</svg></div>
+      <div class="cwrap"><svg id="dch" viewBox="0 0 342 194" role="img" aria-label="${st.name} 전후 1시간 1분봉과 당일 이벤트 ${rows.length}개"></svg></div>
       <div class="axrow"><span>${se.times[0]}<em>선행 ${sg(ev.leadPct)} · ${ev.leadX.toFixed(1)}배</em></span><span style="text-align:center"><b>${se.times[60]}</b> T=0<em>수퍼틱 ${sg(ev.pct)}</em></span><span style="text-align:right">${se.times[119]}<em>결과 ${sg(ev.net)}</em></span></div>
       <div class="erset" id="erset"></div>
     </div>
@@ -779,11 +967,22 @@ function openDetail(code, focusK) {
 /* ---------- readout + two-way pin/list linkage ---------- */
 function setReadout(i) {
   const geo = DS.geo, se = DS.se, st = DS.st;
-  const cx = geo.x(i), cy = geo.y(se.closes[i]);
+  if (!geo || !$('#cx')) return;
+  const cx = geo.x(i), cy = geo.yAt(i, se.closes[i]);
   const dp = i > 0 ? (se.closes[i] / se.closes[i - 1] - 1) * 100 : 0;
-  $('#cx').setAttribute('x1', cx); $('#cx').setAttribute('x2', cx);
-  $('#ch').setAttribute('y1', cy); $('#ch').setAttribute('y2', cy); $('#ch').setAttribute('opacity', .35);
-  $('#cdot').setAttribute('cx', cx); $('#cdot').setAttribute('cy', cy);
+  const bridge = geo.mode === 'split' && i === 60;
+  const cxEl = $('#cx'), ch = $('#ch'), dot = $('#cdot');
+  cxEl.setAttribute('x1', cx.toFixed(1)); cxEl.setAttribute('x2', cx.toFixed(1));
+  cxEl.setAttribute('opacity', bridge ? 0 : .45);
+  if (geo.mode === 'split') {
+    ch.setAttribute('x1', (cx - 16).toFixed(1)); ch.setAttribute('x2', (cx + 16).toFixed(1));
+  } else {
+    ch.setAttribute('x1', 0); ch.setAttribute('x2', geo.W);
+  }
+  ch.setAttribute('y1', cy.toFixed(1)); ch.setAttribute('y2', cy.toFixed(1));
+  ch.setAttribute('opacity', bridge ? 0 : (geo.mode === 'split' ? .45 : .35));
+  dot.setAttribute('cx', cx.toFixed(1)); dot.setAttribute('cy', cy.toFixed(1));
+  dot.setAttribute('opacity', bridge ? 0 : 1);
   $('#crT').textContent = se.times[i];
   $('#crP').textContent = fmtPx(st, se.closes[i]);
   $('#crC').textContent = sg2(dp);
@@ -813,48 +1012,20 @@ function selectEvent(k) {
 }
 
 function attachChart(ev, rows, focusK) {
-  const svg = $('#dch'); if (!svg) return;
-  const geo = DS.geo;
-  const hit = $('#hit');
-  const toIdx = e => {
-    const r = svg.getBoundingClientRect();
-    const vx = ((e.clientX - r.left) / r.width) * geo.W;
-    return clamp(Math.round(((vx - 3) / (geo.W - 6)) * 119), 0, 119);
-  };
-  const pinAt = e => {
-    const r = svg.getBoundingClientRect();
-    const vx = ((e.clientX - r.left) / r.width) * geo.W;
-    const vy = ((e.clientY - r.top) / r.height) * geo.H;
-    let best = -1, bd = 1e9;
-    DS.pins.forEach((p, k) => {
-      const d = Math.hypot(p.x - vx, (p.cy - vy) * 0.8); /* pins sit in a shallow band: bias y */
-      if (d < bd) { bd = d; best = k; }
-    });
-    return bd <= 13 ? best : -1;
-  };
-  let drag = false;
-  const scrub = i => {
-    setReadout(i);
-    const k = DS.rows.findIndex(r => r.i === i);
-    paintSel(k);
-  };
-  hit.addEventListener('pointerdown', e => {
-    const pk = pinAt(e);
-    if (pk >= 0) { selectEvent(pk); return; }
-    drag = true;
-    hit.setPointerCapture && hit.setPointerCapture(e.pointerId);
-    scrub(toIdx(e));
-  });
-  hit.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse') scrub(toIdx(e)); });
-  hit.addEventListener('pointerup', () => drag = false);
-  hit.addEventListener('pointercancel', () => drag = false);
-  hit.addEventListener('pointerleave', () => drag = false);
-
-  $$('#evtl .erow').forEach(el => el.addEventListener('click', () => selectEvent(+el.dataset.k)));
-
-  const open = focusK !== undefined && focusK !== null ? focusK : rows.findIndex(r => r.o === 0);
-  selectEvent(open >= 0 ? open : 0);
+  DS.ev = ev; DS.rows = rows; DS.se = series(ev); DS.st = ev.st;
+  DS.sel = -1; DS.geo = null; DS.pins = [];
+  renderChart(focusK);
 }
+
+/* 분리 확대 ↔ 통합 토글 */
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('#chseg button') : null;
+  if (!b || !DS.ev) return;
+  const m = b.dataset.m;
+  if (m === chartMode) return;
+  chartMode = m;
+  renderChart(DS.sel);
+});
 
 $('#closeSheet').addEventListener('click', () => {
   $('#sheet').classList.remove('show');
