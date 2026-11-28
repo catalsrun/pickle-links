@@ -98,7 +98,9 @@ svg#hero{display:block;width:100%;height:auto;touch-action:pan-y}
 
 /* sessions */
 .sessrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}
-.sess{padding:9px 10px;border-radius:13px;background:#0E131C;border:1px solid rgba(255,255,255,.06)}
+.sess{padding:9px 10px;border-radius:13px;background:#0E131C;border:1px solid rgba(255,255,255,.06);text-align:left;
+  font-family:inherit;color:inherit;display:block;width:100%;cursor:pointer}
+.sess:active{transform:scale(.985)}
 .sess .t{font-size:9.5px;color:var(--dim2);letter-spacing:.3px;display:flex;align-items:center;gap:4px}
 .sess .t i{width:5px;height:5px;border-radius:99px;background:var(--dim2)}
 .sess .v{font-size:11.5px;font-weight:800;margin-top:3px;letter-spacing:-.3px}
@@ -499,14 +501,16 @@ function buildChips() {
 function buildSessions() {
   const box = $('#sessrow');
   box.innerHTML = ['pre', 'reg', 'after'].map(s => {
-    const list = KR.filter(e => e.sess === s);
-    const sum = list.reduce((a, b) => a + b.v, 0);
+    const list = KR.filter(e => e.sess === s).sort((a, b) => b.v - a.v);
+    const top = list[0];
     const hot = s === 'reg';
-    return `<div class="sess ${hot ? 'hot' : ''}">
-      <div class="t"><i></i>${SESS[s].kr}</div>
-      <div class="v">${list.length}건<em>${hot ? '· 최대' : '· ' + fmtVal({ cur: 'KRW' }, sum)}</em></div>
-    </div>`;
+    if (!top) return `<div class="sess"><div class="t"><i></i>${SESS[s].kr} · 0건</div><div class="v" style="color:#5B6478">—</div></div>`;
+    return `<button class="sess ${hot ? 'hot' : ''}" data-c="${top.c}">
+      <div class="t"><i></i>${SESS[s].kr} · ${list.length}건</div>
+      <div class="v">${top.st.short || top.st.name} <em class="${top.pct > 0 ? 'up' : 'dn'}" style="color:${top.pct > 0 ? '#FF6B82' : '#6FA0FF'};font-size:11px;font-weight:900;margin-left:2px">${sg(top.pct)}</em></div>
+    </button>`;
   }).join('');
+  $$('#sessrow .sess[data-c]').forEach(el => el.addEventListener('click', () => setHero(el.dataset.c, true)));
 }
 
 /* ---------- share ---------- */
