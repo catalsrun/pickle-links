@@ -1808,7 +1808,7 @@ function renderDetail() {
         ${st.revenue.map(r => `<div class="barrow">
           <div class="top"><span class="nm">${r.tag}</span><span class="pc">${r.pct.toFixed(1)}%</span></div>
           <div class="track"><i style="width:${r.pct}%"></i></div>
-          <div class="sub"><span>${[r.amt, r.yoy && r.yoy !== '—' ? 'YoY ' + r.yoy : ''].filter(Boolean).join(' · ') || '사업보고서 기준'}</span><span style="color:var(--brand2)">${r.ev} ${ICO.chevron}</span></div>
+          <div class="sub"><span>${[r.amt !== '—' ? r.amt : '', r.yoy && r.yoy !== '—' ? 'YoY ' + r.yoy : ''].filter(Boolean).join(' · ') || '사업보고서 기준'}</span><span style="color:var(--brand2)">${r.ev} ${ICO.chevron}</span></div>
         </div>`).join('')}
       </div>
       <div class="pnote">품목·비중은 표준태그로 정규화되어, 같은 태그를 쓰는 다른 회사와 비교할 수 있습니다.</div>
