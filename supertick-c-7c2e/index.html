@@ -86,9 +86,17 @@ header{background:var(--navy);margin:0 -14px;padding:calc(12px + env(safe-area-i
   background:#EEF2F8;color:#475467;border:1px solid #E0E7F1}
 .ffile .tag.edgar{background:#F3EEFF;color:#6B3FD4;border-color:#E3D8FF}
 .ffile .tag.none{background:#F4F5F7;color:#7A8699}
-.flead{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:9px;font-weight:800;color:var(--lead);
+.flead{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:9px;font-weight:800;color:var(--lead);
   background:var(--leadbg);border:1px solid #F6E2BE;padding:3px 7px;border-radius:5px;letter-spacing:-.2px}
 .empty{text-align:center;padding:34px 10px;color:var(--dim2);font-size:12px}
+
+/* card event strip */
+.evstrip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:5px;padding-bottom:1px}
+.evstrip::-webkit-scrollbar{display:none}
+.evchip{flex:0 0 auto;display:flex;align-items:center;gap:3px;border:1px solid var(--line);background:#FBFCFF;border-radius:5px;
+  padding:2px 5px 2px 3px;font-family:inherit;font-size:8px;font-weight:800;color:#475467;cursor:pointer;line-height:1.2}
+.evchip b{font-weight:900;color:#344054}
+.evchip .ern{width:10px;height:10px;font-size:6.4px;margin:0}
 
 /* foot */
 .foot{display:flex;align-items:center;justify-content:space-between;margin-top:15px;font-size:9.5px;color:var(--dim2)}
@@ -123,6 +131,7 @@ header{background:var(--navy);margin:0 -14px;padding:calc(12px + env(safe-area-i
 svg#dch{display:block;width:100%;height:auto;touch-action:pan-y}
 .axrow{display:flex;justify-content:space-between;font-size:8.5px;color:var(--dim2);margin-top:2px}
 .axrow b{color:#B3133A;font-weight:700}
+.axrow em{display:block;font-style:normal;font-size:7.4px;color:#98A2B3;margin-top:1px;font-weight:700}
 .stage{display:grid;grid-template-columns:1fr 12px 1fr 12px 1fr;align-items:center;gap:2px;margin-top:2px}
 .stg{background:#F8FAFD;border:1px solid var(--line);border-radius:9px;padding:7px 6px;text-align:center}
 .stg .k{font-size:7.8px;color:var(--dim2);letter-spacing:.2px}
@@ -138,6 +147,49 @@ svg#dch{display:block;width:100%;height:auto;touch-action:pan-y}
 .quote{margin-top:8px;background:#0B1B3A;border-radius:12px;padding:11px 12px;color:#C9D8EF;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:9.6px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .quote .qh{display:flex;align-items:center;justify-content:space-between;font-family:-apple-system,sans-serif;font-size:8.5px;color:#8FA6C9;letter-spacing:.6px;margin-bottom:6px;font-weight:800}
 .quote .qh b{color:#FFD166}
+
+/* ---- event pins (svg) ---- */
+.pin .pdot{transition:stroke-width .12s}
+.pin.sel .halo{opacity:.85}
+.pin.sel .pdot{stroke:#0B1B3A;stroke-width:2.3}
+
+/* ---- event readout chip under chart ---- */
+.erset{display:flex;align-items:center;gap:5px;margin-top:7px;min-height:17px;font-size:9.5px;color:#475467;
+  letter-spacing:-.2px;overflow:hidden;white-space:nowrap}
+.erset .ern{flex:0 0 auto}
+.erset .etag{flex:0 0 auto;margin:0}
+.erset b{flex:0 0 auto;color:var(--ink);font-weight:900;font-size:10px}
+.erset em{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:800;color:#98A2B3}
+.erset .ertt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.erset .erph{font-size:8.5px;color:#98A2B3;font-weight:700}
+
+/* ---- event list ---- */
+.evd{padding:11px 0 10px}
+.evhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 13px 6px}
+.evhead b{font-size:11.5px;font-weight:900;letter-spacing:-.4px}
+.evhead b span{font-size:9.5px;color:#98A2B3;font-weight:800;margin-left:2px}
+.evhead>span{font-size:8px;color:#98A2B3;font-weight:700;letter-spacing:-.1px}
+.evtl{position:relative;padding:0 4px}
+.evtl::before{content:'';position:absolute;left:11px;top:8px;bottom:8px;width:1px;background:#E6EAF1}
+.erow{display:grid;grid-template-columns:15px 43px minmax(0,1fr) 50px;gap:7px;align-items:start;width:100%;
+  border:0;background:transparent;font-family:inherit;text-align:left;padding:6px 8px;border-radius:9px;position:relative;cursor:pointer}
+.erow.sel{background:#EDF2FF;box-shadow:inset 3px 0 0 var(--c)}
+.ern{width:15px;height:15px;border-radius:50%;color:#fff;font-size:8.5px;font-weight:900;display:flex;align-items:center;
+  justify-content:center;position:relative;z-index:1;margin-top:1px;font-variant-numeric:tabular-nums}
+.erow .ern{box-shadow:0 0 0 2.5px #fff}
+.ert{font-size:9.5px;font-weight:800;color:#101828;letter-spacing:-.2px;line-height:1.35;padding-top:1px}
+.ert em{display:block;font-style:normal;font-size:8px;font-weight:800;color:#98A2B3;margin-top:1px}
+.erbody{font-size:9.5px;color:#475467;line-height:1.45;letter-spacing:-.15px;min-width:0;padding-top:1px}
+.etag{display:inline-block;font-size:7.2px;font-weight:900;letter-spacing:.2px;padding:1px 3.5px;border-radius:3px;
+  margin-right:3px;vertical-align:1px;white-space:nowrap}
+.erstat{text-align:right;font-size:9.5px;font-weight:800;white-space:nowrap;padding-top:1px}
+.erstat b{display:block;font-size:10px;letter-spacing:-.3px}
+.erstat i{display:block;font-style:normal;font-size:8px;color:#98A2B3;font-weight:700;margin-top:1px}
+.erx{display:block;font-size:8px;color:#98A2B3;font-weight:700;margin-top:2px;letter-spacing:-.1px}
+.evleg{font-size:7.8px;color:#B0B8C6;font-weight:700;padding:5px 13px 0;letter-spacing:-.1px}
+.evhint{margin:7px 12px 0;background:#FFF8E8;border:1px solid #F6E2BE;border-radius:9px;padding:7px 9px;
+  font-size:9.5px;color:#7A4E00;line-height:1.5;letter-spacing:-.2px}
+.evhint b{color:#8A5A00;font-weight:900}
 </style>
 </head>
 <body>
@@ -148,7 +200,7 @@ svg#dch{display:block;width:100%;height:auto;touch-action:pan-y}
       <div class="hdate">11.28 금 · 장마감</div>
     </div>
     <div class="htitle">공시 <em>12분 전</em>부터<br>터졌네? 아니면 설거지?</div>
-    <div class="hsub">1분 수퍼틱 <b>전후 1시간</b>을 AI가 판정했습니다 · <b>14건</b></div>
+    <div class="hsub">1분 수퍼틱 <b>전후 1시간</b> + 당일 이벤트를 AI가 판정했습니다 · <b>14건</b></div>
   </header>
 
   <div class="filters">
@@ -166,11 +218,11 @@ svg#dch{display:block;width:100%;height:auto;touch-action:pan-y}
     </div>
   </div>
 
-  <div class="listhead"><span><b id="cnt">14</b>건 · |1분 변동| 큰 순</span><span>카드를 탭하면 전후 1시간 판정</span></div>
+  <div class="listhead"><span><b id="cnt">14</b>건 · |1분 변동| 큰 순</span><span>카드를 탭하면 전후 이벤트 타임라인</span></div>
   <div id="list"></div>
 
   <div class="foot">
-    <span>데모 데이터 · DART/EDGAR 원문 인용은 예시</span>
+    <span>데모 데이터 · 공시·뉴스 인용은 예시</span>
     <div class="switch"><span>버전</span><a href="../supertick-a-7c2e/">A</a><a href="../supertick-b-7c2e/">B</a><a class="cur" href="../supertick-c-7c2e/">C</a></div>
   </div>
 </div>
@@ -270,6 +322,117 @@ const FILING = {
     quote: 'Gross margin 34.1%, down 180bp YoY\nDatacom transceiver pricing pressure\nFY26 Q1 revenue $1.62B (in line)' }
 };
 
+/* ---------- 당일 전후 이벤트 (T=0 기준 분 오프셋, 유형, 제목) ----------
+   유형: filing(공시) / news(뉴스·속보) / flow(수급·대량체결) / halt(VI·LULD) / peer(동종·테마) */
+const DAYEV = {
+  '042700': { hint: '공시 12분 전부터 ② 수급이 먼저 붙었습니다. ① 뉴스 → ② 외국계 매수 → ③ 공시 순서라 "누가 먼저 알았나" 쪽입니다.', ev: [
+    [-52, 'flow', '외국계 창구 매수 우위 — 오전 누적 순매수 210억'],
+    [-14, 'news', '속보 — "HBM 본딩장비 4천억대 추가 수주 임박"'],
+    [0, 'filing', ''],
+    [3, 'halt', '거래소 변동성완화장치(VI) 발동 — 2분 단일가'],
+    [34, 'peer', '동종 장비 3종목 동반 강세 · 원익IPS +5.2%']
+  ] },
+  '267260': { hint: '① 수주 기대 기사로 프리마켓이 먼저 움직였고, ② 블록 3건이 들어온 뒤 ③ 공시가 확인해줬습니다. ⑤ 동종 동반까지 붙었습니다.', ev: [
+    [-48, 'news', '미국 전력망 투자 확대 — 345kV 변압기 수주 기대'],
+    [-22, 'flow', '프리마켓 블록 3건 · 1,180주 대량체결'],
+    [0, 'filing', ''],
+    [6, 'news', '수주잔고 8조 돌파 분석 리포트'],
+    [41, 'peer', 'LS일렉트릭·효성중공업 동반 +4%']
+  ] },
+  '450080': { hint: '공시는 없습니다. ② 전구체 가격 기사 + ③ 외국계 420억·1분 대량체결, ①⑤ 동종 소재주 동반까지 겹친 테마 수급으로 보입니다.', ev: [
+    [-38, 'peer', '2차전지 소재주 동반 반등 — 에코프로 +3.1%'],
+    [-9, 'news', '전구체 가격 3주 연속 상승 (업계지)'],
+    [0, 'flow', '공시 없음 · 외국계 420억 순매수, 1분 대량체결 12건'],
+    [5, 'flow', '체결강도 142% 유지 · 매수 잔량 소진 중'],
+    [28, 'peer', '동종 소재 4종목 동반 강세 지속']
+  ] },
+  '058470': { hint: '③ 자사주 소각은 13:02 접수인데 ① 기관 매수는 3일 전부터, ② 실적 기사는 18분 전입니다. 정보가 먼저, 공시가 나중입니다.', ev: [
+    [-55, 'flow', '기관 3일 연속 순매수 (누적 82억)'],
+    [-18, 'news', '반도체 테스트 소켓 수요 회복 — 4Q 실적 기대'],
+    [0, 'filing', ''],
+    [2, 'flow', '공시 직후 기관 1분 45억 순매수'],
+    [35, 'peer', '테스트 부품주 동반 강세']
+  ] },
+  '196170': { hint: '② 프리마켓 블록이 공시 9분 전에 먼저 들어왔습니다. ③ 정정은 마일스톤 구간 조정이라 방향은 유지됐습니다.', ev: [
+    [-44, 'news', '기술수출 상대사 임상 3상 개시 (해외 매체)'],
+    [-9, 'flow', '프리마켓 블록 2건 · 320억'],
+    [0, 'filing', ''],
+    [12, 'news', '증권가 "마일스톤 조정은 일정 변경일 뿐"'],
+    [40, 'peer', '기술수출·바이오시밀러 테마 동반']
+  ] },
+  '005930': { hint: '공시 없음. ①② 외국인 현·선물 동시 매수와 ③ 동시호가 대량체결, ⑤ 대형주 동반이 원인으로 보입니다.', ev: [
+    [-45, 'news', '외국인 현·선물 동시 매수 전환'],
+    [-20, 'flow', '외국인 선물 +1,180계약 · 현물 +820억'],
+    [0, 'flow', '공시 없음 · 동시호가 직전 대량체결 1,840억'],
+    [3, 'flow', '장 마감 동시호가 매수 잔량 소진'],
+    [30, 'peer', '반도체 대형주 동반 강보합']
+  ] },
+  '445680': { hint: '① 연기설로 먼저 흔들린 뒤 ③ 공시가 확인해줬습니다. ② 공매도와 ⑤ 반대매매가 겹친 수급성 급락입니다.', ev: [
+    [-50, 'news', 'CB 납입 또 연기설 — 회사 "확인 중"'],
+    [-16, 'flow', '대차잔고 급증 · 공매도 1분 38억'],
+    [0, 'filing', ''],
+    [2, 'halt', '거래소 VI 발동 (급락) — 2분 단일가'],
+    [33, 'flow', '프로그램 매도 210억 · 반대매매 추정']
+  ] },
+  '000490': { hint: '② 유증설이 먼저 돌았고 ③ 공시로 확인됐습니다. ④ 희석 우려 매도가 붙은 전형적인 악재 확산입니다.', ev: [
+    [-40, 'flow', '기관 순매도 전환 · 1분 22억'],
+    [-11, 'news', '3자배정 유증설 — 투자자 커뮤니티 확산'],
+    [0, 'filing', ''],
+    [4, 'flow', '희석 우려 매도 — 1분 거래량 19배'],
+    [37, 'peer', '농기계·트랙터株 동반 약세']
+  ] },
+  '086520': { hint: '공시 없음. ② 프로그램 매도와 ①⑤ 2차전지 동반 약세, ③ 시간외 대량매도가 겹친 수급성 하락입니다.', ev: [
+    [-36, 'peer', '2차전지 대형주 동반 약세 — LG엔솔 -2.1%'],
+    [-12, 'flow', '프로그램 매도 1,180억 출회'],
+    [0, 'flow', '공시 없음 · 시간외 대량매도 1건 (18만주)'],
+    [15, 'news', '시간외 대차거래 급증 보도'],
+    [45, 'peer', '소재주 시간외 동반 하락']
+  ] },
+  '028300': { hint: '① 기대 매수로 먼저 올랐다가 ③ 일정 연기 공시에 되돌렸습니다. ② 프리마켓 3.4배 수급이 공시를 앞섰습니다.', ev: [
+    [-52, 'news', '임상 3상 결과 발표 임박 — 프리마켓 기대 매수'],
+    [-18, 'flow', '프리마켓 거래량 3.4배 유입'],
+    [0, 'filing', ''],
+    [7, 'news', '발표 연기 확인 — 실망 매물 출회'],
+    [44, 'peer', '임상 테마 동반 약세']
+  ] },
+  'MU': { hint: '② 프리마켓 블록 뒤 ③ 8-K가 접수됐습니다. ① HBM 가격 보도가 40분 먼저 나온 점이 눈에 걸립니다.', ev: [
+    [-40, 'news', '해외 통신 — HBM3E 가격 인상 협상 보도'],
+    [-6, 'flow', '프리마켓 블록 3건 · $18M'],
+    [0, 'filing', ''],
+    [4, 'halt', 'LULD 일시 정지 (5분 밴드 이탈)'],
+    [38, 'peer', 'HBM 동종·반도체 ETF 동반 강세']
+  ] },
+  'VRT': { hint: '① 수주 논의 기사 → ② 시간외 대량체결 → ③ 8-K 순서입니다. 계약 규모 $1.2B가 기사보다 먼저 샌 정황은 없습니다.', ev: [
+    [-46, 'news', 'AI 데이터센터 냉각 수주 논의 (업계)'],
+    [-13, 'flow', '시간외 대량체결 $9.2M'],
+    [0, 'filing', ''],
+    [5, 'news', '애널 "수주잔고 상향" 코멘트'],
+    [40, 'peer', '냉각·전력 인프라 동종 동반']
+  ] },
+  'NVDA': { hint: '공시 없음. ① 옵션 만기 언와인딩과 ② AI capex 우려, ④ 동종 반도체 동반 하락이 겹친 수급성 조정입니다.', ev: [
+    [-58, 'flow', '옵션 만기 언와인딩 · 딜러 감마 매도'],
+    [-24, 'news', 'AI capex 둔화 우려 코멘트 확산'],
+    [0, 'flow', '공시 없음 · 시간외 대량매도 $42M (3건)'],
+    [6, 'peer', 'AI 반도체 동종(AMD·AVGO) 동반 하락'],
+    [33, 'flow', '시간외 프로그램 매도 지속']
+  ] },
+  'COHR': { hint: '② 기관 매도가 15분 전에 먼저 나왔고 ③ 10-Q가 마진 하락을 확인했습니다. ① 가격 경쟁 기사가 방아쇠입니다.', ev: [
+    [-42, 'news', '데이터콤 트랜시버 가격 경쟁 심화 (업계지)'],
+    [-15, 'flow', '기관 매도 1분 $3.1M'],
+    [0, 'filing', ''],
+    [3, 'news', '마진 180bp 하락 확인 — 가이던스 우려'],
+    [36, 'peer', '광모듈 동종(LITE·AAOI) 동반 약세']
+  ] }
+};
+
+const ETYPE = {
+  filing: { color: '#6D28D9', bg: '#F2ECFF' },
+  news:   { color: '#0369A1', bg: '#E7F2FA' },
+  flow:   { color: '#B45309', bg: '#FEF3E2' },
+  halt:   { color: '#475569', bg: '#EDEFF3' },
+  peer:   { color: '#15803D', bg: '#E9F6EE' }
+};
+
 /* ---------- series: 120 one-minute bars around T=0 (index 60) ---------- */
 const SE = {};
 function series(ev) {
@@ -336,6 +499,43 @@ function series(ev) {
   return se;
 }
 
+/* ---------- 당일 이벤트 행 (시계열에서 가격·거래량 변화를 그대로 계산) ---------- */
+const DAYC = {};
+function dayEvents(ev) {
+  if (DAYC[ev.c]) return DAYC[ev.c];
+  const se = series(ev), st = ev.st, f = FILING[ev.c];
+  const def = DAYEV[ev.c] || { ev: [[0, 'filing', '']], hint: '' };
+  const rows = def.ev.map(([o, type]) => {
+    const i = clamp(60 + o, 0, 119);
+    let tag = '동종';
+    if (type === 'filing') tag = f.kind === 'edgar' ? 'EDGAR' : f.kind === 'dart' ? 'DART' : '정정';
+    else if (type === 'news') tag = '뉴스';
+    else if (type === 'flow') tag = '수급';
+    else if (type === 'halt') tag = st.mkt === 'us' ? 'LULD' : 'VI';
+    return {
+      o, i, type, tag,
+      rel: o === 0 ? 'T=0' : o > 0 ? 'T+' + o + 'm' : 'T-' + (-o) + 'm',
+      time: se.times[i],
+      pct: (se.closes[i] / se.closes[0] - 1) * 100,
+      volx: se.vol[i] / se.avgVol,
+      color: ETYPE[type].color,
+      bg: ETYPE[type].bg
+    };
+  });
+  rows.sort((a, b) => a.i - b.i);
+  rows.forEach((r, k) => { r.k = k; });
+  DAYC[ev.c] = rows;
+  return rows;
+}
+function evTitle(ev, r) {
+  const f = FILING[ev.c];
+  const def = DAYEV[ev.c];
+  const hit = def.ev.find(e => e[0] === r.o && e[1] === r.type);
+  const t = hit ? hit[2] : '';
+  if (!t && r.type === 'filing') return f.head;
+  return t;
+}
+
 /* ---------- verdict ---------- */
 function verdict(ev) {
   if (ev.net <= 0 && ev.pct < 0 && Math.abs(ev.net) >= Math.abs(ev.pct) * 0.55) return { k: 'wash', icon: '💀', label: '윗꼬리 설거지', short: '설거지', color: 'red' };
@@ -370,13 +570,12 @@ function fmtVol(st, shares) {
 }
 const pxUp = v => (v > 0 ? 'up' : v < 0 ? 'down' : 'flat');
 
-
 let vFilter = 'all', sFilter = 'all';
 
-/* ---------- card chart ---------- */
+/* ---------- card chart (with event dots) ---------- */
 function cardChart(ev) {
-  const st = ev.st, se = series(ev);
-  const W = 336, PT = 12, PH = 56, VT = 76, VH = 17, H = 94;
+  const st = ev.st, se = series(ev), rows = dayEvents(ev);
+  const W = 336, PT = 27, PH = 50, VT = 84, VH = 16, H = 104;
   const n = 120, x = i => 2 + (i * (W - 4)) / (n - 1);
   const pad = (se.hi - se.lo) * .12 || se.hi * .01;
   const yMax = se.hi + pad, yMin = se.lo - pad;
@@ -385,8 +584,8 @@ function cardChart(ev) {
   const vy = v => VT + VH - Math.pow(v / vMax, .62) * VH;
   const x0 = x(60);
   let g = '';
-  g += `<rect class="zpr" x="${x(0)}" y="${PT - 6}" width="${x0 - x(0)}" height="${VT + VH - PT + 6}"/>`;
-  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${x0}" y="${PT - 6}" width="${x(119) - x0}" height="${VT + VH - PT + 6}"/>`;
+  g += `<rect class="zpr" x="${x(0)}" y="${PT - 4}" width="${x0 - x(0)}" height="${VT + VH - PT + 4}"/>`;
+  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${x0}" y="${PT - 4}" width="${x(119) - x0}" height="${VT + VH - PT + 4}"/>`;
   g += `<text class="zlb" x="${x(0) + 2}" y="${PT - 8}">T-60m 선행</text>`;
   g += `<text class="zlb" x="${x(119) - 1}" y="${PT - 8}" text-anchor="end">T+60m 결과</text>`;
   for (let i = 0; i < n; i++) {
@@ -397,16 +596,28 @@ function cardChart(ev) {
     const yo = y(se.opens[i]), yc = y(se.closes[i]);
     g += `<rect class="${isUp ? 'cu' : 'cd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${bw}" height="${Math.max(.7, Math.abs(yc - yo)).toFixed(1)}"/>`;
   }
-  g += `<line class="t0c" x1="${x0.toFixed(1)}" y1="${PT - 6}" x2="${x0.toFixed(1)}" y2="${VT + VH}"/>`;
+  g += `<line class="t0c" x1="${x0.toFixed(1)}" y1="${PT - 4}" x2="${x0.toFixed(1)}" y2="${VT + VH}"/>`;
   g += `<circle cx="${x0.toFixed(1)}" cy="${y(se.closes[60]).toFixed(1)}" r="2.4" fill="#E11D48" stroke="#fff" stroke-width="1"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.name} 전후 1시간 1분봉">${g}</svg>`;
+  /* event dots: 2 lanes so close-in-time events never overlap */
+  const laneEnd = [-99, -99];
+  rows.forEach(r => {
+    const px = x(r.i);
+    let L = 0;
+    while (L < 1 && px - laneEnd[L] < 6.5) L++;
+    laneEnd[L] = px;
+    const cy = 6.5 + L * 7;
+    g += `<line x1="${px.toFixed(1)}" y1="${(cy + 2.4).toFixed(1)}" x2="${px.toFixed(1)}" y2="${y(se.closes[r.i]).toFixed(1)}" stroke="${r.color}" stroke-width=".5" opacity=".4"/>`;
+    g += `<circle cx="${px.toFixed(1)}" cy="${cy}" r="2.6" fill="${r.color}" stroke="#fff" stroke-width=".7"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.name} 전후 1시간 1분봉과 당일 이벤트 ${rows.length}개">${g}</svg>`;
 }
 
 /* ---------- card ---------- */
 function card(ev, i) {
-  const st = ev.st, se = series(ev), f = FILING[ev.c], v = verdict(ev);
+  const st = ev.st, se = series(ev), f = FILING[ev.c], v = verdict(ev), rows = dayEvents(ev);
   const lead = isLead(ev);
   const tagCls = f.kind === 'edgar' ? 'edgar' : f.kind === 'none' ? 'none' : '';
+  const chips = rows.map((r, k) => `<button class="evchip" data-c="${ev.c}" data-k="${k}"><span class="ern" style="background:${r.color}">${k + 1}</span><b>${r.tag}</b>${r.time}</button>`).join('');
   return `<article class="fc" data-c="${ev.c}">
     <div class="fctop">
       <span class="stamp ${v.k}"><span class="big">${v.icon}</span>${v.label}</span>
@@ -416,8 +627,9 @@ function card(ev, i) {
       <div class="fnm"><div class="n">${st.name}</div><div class="c">${st.tk} · 1분 뒤 ${(ev.net > 0 ? '+' : '') + ev.net.toFixed(1)}%</div></div>
       <div class="fpct ${pxUp(ev.pct)}">${(ev.pct > 0 ? '+' : '') + ev.pct.toFixed(1)}<small>%</small></div>
     </div>
-    ${lead ? `<div class="flead" style="margin-top:6px">🕵️ ${leadLine(ev)}</div>` : ''}
+    ${lead ? `<div class="flead">🕵️ ${leadLine(ev)}</div>` : ''}
     <div class="chart">${cardChart(ev)}</div>
+    <div class="evstrip">${chips}</div>
     <div class="ffacts"><span>1분 <b>${(ev.pct > 0 ? '+' : '') + ev.pct.toFixed(1)}%</b></span><span class="sep">·</span>
       <span>거래대금 <b>${fmtVal(st, ev.v)}</b></span><span class="sep">·</span>
       <span><b>${fmtVol(st, se.shares60)}</b></span><span class="sep">·</span>
@@ -439,13 +651,19 @@ function renderList() {
   $('#list').innerHTML = arr.length ? arr.map(card).join('') : '<div class="empty">이 조건의 수퍼틱이 없습니다</div>';
   $('#cnt').textContent = arr.length;
   $$('#list .fc').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.c)));
+  $$('#list .evchip').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    openDetail(el.dataset.c, +el.dataset.k);
+  }));
 }
 
-/* ---------- detail ---------- */
-const DS = { geo: null, se: null, st: null, ev: null };
-function detailChart(ev) {
+/* ---------- detail chart (event pins on exact minute) ---------- */
+const DS = { geo: null, se: null, st: null, ev: null, rows: null, sel: -1, pins: [] };
+const LANE_Y = [11, 27, 43];
+
+function detailChart(ev, rows) {
   const st = ev.st, se = series(ev);
-  const W = 342, PT = 22, PH = 118, VT = 150, VH = 34, H = 208;
+  const W = 342, PT = 56, PH = 104, VT = 170, VH = 32, H = 208;
   const n = 120, x = i => 3 + (i * (W - 6)) / (n - 1);
   const pad = (se.hi - se.lo) * .09 || se.hi * .01;
   const yMax = se.hi + pad, yMin = se.lo - pad;
@@ -454,10 +672,8 @@ function detailChart(ev) {
   const vy = v => VT + VH - Math.pow(v / vMax, .62) * VH;
   const x0 = x(60);
   let g = '';
-  g += `<rect class="zpr" x="${x(0)}" y="${PT - 14}" width="${x0 - x(0)}" height="${VT + VH - PT + 14}"/>`;
-  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${x0}" y="${PT - 14}" width="${x(119) - x0}" height="${VT + VH - PT + 14}"/>`;
-  g += `<text class="zlb" x="${x(0) + 2}" y="${PT - 16}">T-60m 선행 · ${sg(ev.leadPct)}</text>`;
-  g += `<text class="zlb" x="${x(119) - 1}" y="${PT - 16}" text-anchor="end">T+60m 결과 · ${sg(ev.net)}</text>`;
+  g += `<rect class="zpr" x="${x(0)}" y="${PT - 4}" width="${x0 - x(0)}" height="${VT + VH - PT + 4}"/>`;
+  g += `<rect class="zpo ${ev.net < 0 ? 'dn' : ''}" x="${x0}" y="${PT - 4}" width="${x(119) - x0}" height="${VT + VH - PT + 4}"/>`;
   for (const f of [.5]) g += `<line x1="3" y1="${(PT + PH * f).toFixed(1)}" x2="${W - 3}" y2="${(PT + PH * f).toFixed(1)}" stroke="#EDF0F5" stroke-width="1"/>`;
   for (let i = 0; i < n; i++) {
     const isUp = se.closes[i] >= se.opens[i];
@@ -467,18 +683,50 @@ function detailChart(ev) {
     const yo = y(se.opens[i]), yc = y(se.closes[i]);
     g += `<rect class="${isUp ? 'cu' : 'cd'}" x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(yo, yc).toFixed(1)}" width="${bw}" height="${Math.max(.7, Math.abs(yc - yo)).toFixed(1)}"/>`;
   }
-  g += `<line class="t0c" x1="${x0.toFixed(1)}" y1="${PT - 14}" x2="${x0.toFixed(1)}" y2="${VT + VH}"/>`;
+  g += `<line class="t0c" x1="${x0.toFixed(1)}" y1="${PT - 4}" x2="${x0.toFixed(1)}" y2="${VT + VH}"/>`;
   g += `<circle id="cdot" cx="${x0.toFixed(1)}" cy="${y(se.closes[60]).toFixed(1)}" r="3" fill="#E11D48" stroke="#fff" stroke-width="1.4"/>`;
   g += `<line id="cx" x1="${x0.toFixed(1)}" y1="${PT}" x2="${x0.toFixed(1)}" y2="${VT + VH}" stroke="#0B1B3A" stroke-width=".8" stroke-dasharray="2 2" opacity=".45"/>`;
   g += `<line id="ch" x1="0" y1="${y(se.closes[60]).toFixed(1)}" x2="${W}" y2="${y(se.closes[60]).toFixed(1)}" stroke="#0B1B3A" stroke-width=".8" stroke-dasharray="2 2" opacity=".2"/>`;
-  g += `<rect id="hit" x="0" y="${PT - 16}" width="${W}" height="${VT + VH - PT + 16}" fill="transparent" style="touch-action:pan-y"/>`;
-  DS.geo = { x, y, W, n, vy, VT, VH, PT };
-  DS.se = se; DS.st = st; DS.ev = ev;
+
+  /* ---- event pins: exact minute x, staggered lanes so pins never overlap ---- */
+  const laneEnd = [-999, -999, -999];
+  DS.pins = [];
+  rows.forEach((r, k) => {
+    const px = x(r.i);
+    let L = 0;
+    while (L < LANE_Y.length - 1 && px - laneEnd[L] < 20) L++;
+    laneEnd[L] = px;
+    const cy = LANE_Y[L], yc = y(se.closes[r.i]);
+    DS.pins.push({ x: px, cy });
+    g += `<g class="pin" data-k="${k}">
+      <line x1="${px.toFixed(1)}" y1="${(cy + 7).toFixed(1)}" x2="${px.toFixed(1)}" y2="${yc.toFixed(1)}" stroke="${r.color}" stroke-width=".6" stroke-dasharray="1.5 2" opacity=".5"/>
+      <circle class="halo" cx="${px.toFixed(1)}" cy="${cy}" r="10.5" fill="none" stroke="${r.color}" stroke-width="1.3" opacity="0"/>
+      <circle class="pdot" cx="${px.toFixed(1)}" cy="${cy}" r="7" fill="${r.color}" stroke="#fff" stroke-width="1.7"/>
+      <text x="${px.toFixed(1)}" y="${(cy + 2.8).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${k + 1}</text>
+    </g>`;
+  });
+
+  g += `<rect id="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent" style="touch-action:pan-y"/>`;
+  DS.geo = { x, y, W, H, n, vy, VT, VH, PT };
+  DS.se = se; DS.st = st; DS.ev = ev; DS.rows = rows;
   return g;
 }
 
-function openDetail(code) {
+function evRow(ev, r, k) {
+  const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'down' : '';
+  const extra = r.o === 0
+    ? `<span class="erx">1분 ${sg(ev.pct)} · ${fmtVal(ev.st, ev.v)} · 평균 ${fmtMult(ev.mult)}</span>` : '';
+  return `<button class="erow" data-k="${k}" style="--c:${r.color}">
+    <span class="ern" style="background:${r.color}">${k + 1}</span>
+    <span class="ert">${r.time}<em>${r.rel}</em></span>
+    <span class="erbody"><span class="etag" style="background:${r.bg};color:${r.color}">${r.tag}</span>${evTitle(ev, r)}${extra}</span>
+    <span class="erstat"><b class="${cls}">${(r.pct > 0 ? '+' : '') + r.pct.toFixed(1)}%</b><i>${r.volx.toFixed(1)}배</i></span>
+  </button>`;
+}
+
+function openDetail(code, focusK) {
   const ev = EVENTS.find(e => e.c === code), st = ev.st, se = series(ev), f = FILING[ev.c], v = verdict(ev);
+  const rows = dayEvents(ev);
   const lead = isLead(ev);
   $('#sName').textContent = st.name;
   $('#sCode').textContent = `${st.tk} · ${st.ex} · ${SESS[ev.sess].kr} ${ev.t}${st.mkt === 'us' ? ' ET' : ''}`;
@@ -488,12 +736,21 @@ function openDetail(code) {
   $('#sBody').innerHTML = `
     <div class="shstamp">
       <span class="bigstamp ${v.k}">${v.icon} ${v.label}</span>
-      ${lead ? `<span class="bigstamp lead">🕵️ ${leadLine(ev)}</span>` : `<span class="bigstamp fade" style="font-size:11px;padding:6px 10px">공시 전 특이 수급 없음</span>`}
+      ${lead ? `<span class="bigstamp lead">🕵️ ${leadLine(ev)}</span>` : `<span class="bigstamp fade" style="font-size:11px;padding:6px 10px">${f.kind === 'none' ? '당일 공시 없음 · 수급 추정' : '공시 전 특이 수급 없음'}</span>`}
     </div>
     <div class="dcard">
       <div class="cread"><span id="crT">${se.times[60]}</span><b id="crP">${fmtPx(st, se.closes[60])}</b><span class="c" id="crC">${sg2(ev.pct)}</span><span class="v" id="crV">${fmtVol(st, se.vol[60])} · ${fmtVal(st, ev.v)}</span></div>
-      <div class="cwrap"><svg id="dch" viewBox="0 0 342 208" role="img" aria-label="${st.name} 전후 1시간 1분봉">${detailChart(ev)}</svg></div>
-      <div class="axrow"><span>${se.times[0]}</span><span><b>${se.times[60]}</b> T=0</span><span>${se.times[119]}</span></div>
+      <div class="cwrap"><svg id="dch" viewBox="0 0 342 208" role="img" aria-label="${st.name} 전후 1시간 1분봉과 당일 이벤트 ${rows.length}개">${detailChart(ev, rows)}</svg></div>
+      <div class="axrow"><span>${se.times[0]}<em>선행 ${sg(ev.leadPct)} · ${ev.leadX.toFixed(1)}배</em></span><span style="text-align:center"><b>${se.times[60]}</b> T=0<em>수퍼틱 ${sg(ev.pct)}</em></span><span style="text-align:right">${se.times[119]}<em>결과 ${sg(ev.net)}</em></span></div>
+      <div class="erset" id="erset"></div>
+    </div>
+    <div class="dcard evd">
+      <div class="evhead"><b>전후 당일 이벤트 <span>${rows.length}건</span></b><span>핀·행 탭 → 차트 연동</span></div>
+      <div class="evtl" id="evtl">${rows.map((r, k) => evRow(ev, r, k)).join('')}</div>
+      <div class="evleg">Δ = T-60m 대비 누적 · 배 = 그 분 거래량 / 평균</div>
+      <div class="evhint">🔎 <b>이것 때문인가?</b> ${(DAYEV[ev.c] && DAYEV[ev.c].hint) || ''}</div>
+    </div>
+    <div class="dcard">
       <div class="stage">
         <div class="stg"><div class="k">T-60m 선행</div><div class="v ${pxUp(ev.leadPct)}">${sg(ev.leadPct)}</div><div class="s">거래량 ${ev.leadX.toFixed(1)}배</div></div>
         <div class="arw">›</div>
@@ -502,11 +759,9 @@ function openDetail(code) {
         <div class="stg"><div class="k">T+60m 결과</div><div class="v ${pxUp(ev.net)}">${sg(ev.net)}</div><div class="s">${retainLabel(ev)}</div></div>
       </div>
       <div class="ffacts" style="margin-top:9px;font-size:10px"><span>1분 거래량 <b>${fmtVol(st, se.shares60)}</b></span><span class="sep">·</span><span>평균 대비 <b>${fmtMult(ev.mult)}</b></span><span class="sep">·</span><span>T=0 <b>${ev.t}</b></span></div>
-    </div>
-    <div class="dcard">
       <div class="why">
         <div class="h">판정 근거</div>
-        <div class="wrow"><div class="n">1</div><div><b>선행 구간</b> — ${lead ? `공시 <b>${ev.leadMin}분 전</b>부터 1분 거래량이 평균 <b>${ev.leadX.toFixed(1)}배</b>로 붙었고, 가격은 ${sg(ev.leadPct)} 움직였습니다. 공시 전 누군가는 알고 있었습니다.` : `공시 직전 60분 거래량은 평균 <b>${ev.leadX.toFixed(1)}배</b>로 특이 수급이 없었습니다. 공시가 원인이라면 정상입니다.`}</div></div>
+        <div class="wrow"><div class="n">1</div><div><b>선행 구간</b> — ${lead ? `공시 <b>${ev.leadMin}분 전</b>부터 1분 거래량이 평균 <b>${ev.leadX.toFixed(1)}배</b>로 붙었고, 가격은 ${sg(ev.leadPct)} 움직였습니다. 공시 전 누군가는 알고 있었습니다.` : f.kind === 'none' ? `공시 직전 60분 거래량은 평균 <b>${ev.leadX.toFixed(1)}배</b>로 수급이 붙지 않았습니다. 공시가 없는 종목이니 원인은 아래 전후 이벤트의 뉴스·수급·동종 쪽입니다.` : `공시 직전 60분 거래량은 평균 <b>${ev.leadX.toFixed(1)}배</b>로 특이 수급이 없었습니다. 공시가 원인이라면 정상입니다.`}</div></div>
         <div class="wrow"><div class="n">2</div><div><b>T=0 1분</b> — <b>${sg(ev.pct)}</b>, 거래대금 <b>${fmtVal(st, ev.v)}</b>(${fmtMult(ev.mult)}). ${f.kind === 'none' ? '당일 공시가 없어 <b>수급 추정</b>으로 분류했습니다.' : `같은 분에 <b>${f.src}</b> 공시가 접수됐습니다: ${f.head}`}</div></div>
         <div class="wrow"><div class="n">3</div><div><b>결과 구간</b> — 1시간 뒤 <b>${sg(ev.net)}</b>, 수퍼틱 대비 <b>${retainLabel(ev)}</b>. ${v.k === 'wash' ? '되돌림이 수퍼틱의 55%를 넘어 <b>윗꼬리 설거지</b>로 판정했습니다.' : v.k === 'hold' ? '되돌림이 절반 미만이라 <b>추세 안착</b>으로 판정했습니다.' : '방향은 유지했지만 상승분의 절반 이상을 반납해 <b>힘 빠짐</b>으로 판정했습니다.'}</div></div>
       </div>
@@ -516,36 +771,89 @@ function openDetail(code) {
       <div class="quote"><div class="qh"><span>원문 인용 · ${f.src}</span><b>1줄 요약</b></div>${f.quote.replace(/</g, '&lt;')}</div>
     </div>`;
   $('#sheet').classList.add('show');
+  $('#sheet').scrollTop = 0;
   document.body.style.overflow = 'hidden';
-  attachScrub();
+  attachChart(ev, rows, focusK);
 }
 
-function attachScrub() {
-  const svg = $('#dch'); if (!svg) return;
+/* ---------- readout + two-way pin/list linkage ---------- */
+function setReadout(i) {
   const geo = DS.geo, se = DS.se, st = DS.st;
-  const at = e => {
+  const cx = geo.x(i), cy = geo.y(se.closes[i]);
+  const dp = i > 0 ? (se.closes[i] / se.closes[i - 1] - 1) * 100 : 0;
+  $('#cx').setAttribute('x1', cx); $('#cx').setAttribute('x2', cx);
+  $('#ch').setAttribute('y1', cy); $('#ch').setAttribute('y2', cy); $('#ch').setAttribute('opacity', .35);
+  $('#cdot').setAttribute('cx', cx); $('#cdot').setAttribute('cy', cy);
+  $('#crT').textContent = se.times[i];
+  $('#crP').textContent = fmtPx(st, se.closes[i]);
+  $('#crC').textContent = sg2(dp);
+  $('#crC').style.color = dp > 0 ? 'var(--up)' : dp < 0 ? 'var(--down)' : '#667085';
+  const unit = st.cur === 'USD' ? 1e6 : 1e8;
+  $('#crV').textContent = fmtVol(st, se.vol[i]) + ' · ' + fmtVal(st, Math.round(se.vol[i] * se.closes[i] / unit * 10) / 10);
+}
+
+function paintSel(k) {
+  DS.sel = k;
+  $$('#evtl .erow').forEach(el => el.classList.toggle('sel', +el.dataset.k === k));
+  $$('#dch .pin').forEach(el => el.classList.toggle('sel', +el.dataset.k === k));
+  const box = $('#erset');
+  if (!box) return;
+  if (k < 0) {
+    box.innerHTML = `<span class="ern" style="background:#98A2B3">·</span><span class="erph">핀·행을 탭하면 그 이벤트로 이동합니다</span>`;
+    return;
+  }
+  const r = DS.rows[k];
+  box.innerHTML = `<span class="ern" style="background:${r.color}">${k + 1}</span><span class="etag" style="background:${r.bg};color:${r.color}">${r.tag}</span><b>${r.time}</b> <em>${r.rel}</em> <span class="ertt">${evTitle(DS.ev, r)}</span>`;
+}
+
+function selectEvent(k) {
+  if (k < 0 || k >= DS.rows.length) return;
+  paintSel(k);
+  setReadout(DS.rows[k].i);
+}
+
+function attachChart(ev, rows, focusK) {
+  const svg = $('#dch'); if (!svg) return;
+  const geo = DS.geo;
+  const hit = $('#hit');
+  const toIdx = e => {
     const r = svg.getBoundingClientRect();
     const vx = ((e.clientX - r.left) / r.width) * geo.W;
-    const i = clamp(Math.round(((vx - 3) / (geo.W - 6)) * 119), 0, 119);
-    const cx = geo.x(i), cy = geo.y(se.closes[i]);
-    const dp = i > 0 ? (se.closes[i] / se.closes[i - 1] - 1) * 100 : 0;
-    $('#cx').setAttribute('x1', cx); $('#cx').setAttribute('x2', cx);
-    $('#ch').setAttribute('y1', cy); $('#ch').setAttribute('y2', cy); $('#ch').setAttribute('opacity', .35);
-    $('#cdot').setAttribute('cx', cx); $('#cdot').setAttribute('cy', cy);
-    $('#crT').textContent = se.times[i];
-    $('#crP').textContent = fmtPx(st, se.closes[i]);
-    $('#crC').textContent = sg2(dp);
-    $('#crC').style.color = dp > 0 ? 'var(--up)' : dp < 0 ? 'var(--down)' : '#667085';
-    const unit = st.cur === 'USD' ? 1e6 : 1e8;
-    $('#crV').textContent = fmtVol(st, se.vol[i]) + ' · ' + fmtVal(st, Math.round(se.vol[i] * se.closes[i] / unit * 10) / 10);
+    return clamp(Math.round(((vx - 3) / (geo.W - 6)) * 119), 0, 119);
+  };
+  const pinAt = e => {
+    const r = svg.getBoundingClientRect();
+    const vx = ((e.clientX - r.left) / r.width) * geo.W;
+    const vy = ((e.clientY - r.top) / r.height) * geo.H;
+    let best = -1, bd = 1e9;
+    DS.pins.forEach((p, k) => {
+      const d = Math.hypot(p.x - vx, (p.cy - vy) * 0.8); /* pins sit in a shallow band: bias y */
+      if (d < bd) { bd = d; best = k; }
+    });
+    return bd <= 13 ? best : -1;
   };
   let drag = false;
-  const hit = $('#hit');
-  hit.addEventListener('pointerdown', e => { drag = true; hit.setPointerCapture && hit.setPointerCapture(e.pointerId); at(e); });
-  hit.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse') at(e); });
+  const scrub = i => {
+    setReadout(i);
+    const k = DS.rows.findIndex(r => r.i === i);
+    paintSel(k);
+  };
+  hit.addEventListener('pointerdown', e => {
+    const pk = pinAt(e);
+    if (pk >= 0) { selectEvent(pk); return; }
+    drag = true;
+    hit.setPointerCapture && hit.setPointerCapture(e.pointerId);
+    scrub(toIdx(e));
+  });
+  hit.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse') scrub(toIdx(e)); });
   hit.addEventListener('pointerup', () => drag = false);
   hit.addEventListener('pointercancel', () => drag = false);
   hit.addEventListener('pointerleave', () => drag = false);
+
+  $$('#evtl .erow').forEach(el => el.addEventListener('click', () => selectEvent(+el.dataset.k)));
+
+  const open = focusK !== undefined && focusK !== null ? focusK : rows.findIndex(r => r.o === 0);
+  selectEvent(open >= 0 ? open : 0);
 }
 
 $('#closeSheet').addEventListener('click', () => {
