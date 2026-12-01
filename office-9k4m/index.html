@@ -60,7 +60,8 @@ button{font-family:inherit}
 /* ---------- hero ---------- */
 .hero{position:relative;border-radius:24px;overflow:hidden;background:#E7D8C2;
   box-shadow:0 18px 34px -20px rgba(92,66,34,.75), 0 2px 6px rgba(92,66,34,.10)}
-.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:62% 50%}
+.hero picture{display:block}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:62% 50%;background:#E7D8C2}
 .hero::after{content:"";position:absolute;inset:0;border-radius:24px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);pointer-events:none}
 .bubble{position:absolute;left:11px;top:11px;max-width:76%;
@@ -266,7 +267,10 @@ button{font-family:inherit}
     <!-- 홈 -->
     <section class="view on" id="view-home">
       <div class="hero">
-        <img src="banner-mirae.png" alt="빛나는미래가 아늑한 서재 책상에서 일하는 모습" fetchpriority="high">
+        <picture>
+          <source type="image/webp" srcset="banner-mirae.webp">
+          <img src="banner-mirae.png" alt="빛나는미래가 아늑한 서재 책상에서 일하는 모습" fetchpriority="high" decoding="async">
+        </picture>
         <div class="bubble">
           <div class="bwho"><span class="mini">ㅁ</span><span id="heroWho">빛나는미래</span></div>
           <p id="heroBubble"></p>
@@ -516,12 +520,12 @@ button{font-family:inherit}
     renderStats(); renderCards(); renderProjects(); renderLinks(); renderChecks();
   }
 
-  // Try the live data file first (easy updates: edit data.json only), fall back to the inlined copy.
+  // Paint immediately from the inlined copy, then refresh from data.json if it has newer content.
+  paint();
   fetch('data.json', { cache:'no-store' })
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(j){ if (j && j.cards) DATA = j; })
-    .catch(function(){})
-    .then(paint);
+    .then(function(j){ if (j && j.cards) { DATA = j; paint(); } })
+    .catch(function(){});
 })();
 </script>
 </body>
