@@ -3,6 +3,7 @@
   "updated_label": "12.01 09:45",
   "date_label": "12.01",
   "live": true,
+  "checks_note": "끝난 항목은 탭해서 체크해 주세요. 남은 건 제가 이어서 처리할게요.",
   "hero": {
     "who": "빛나는미래",
     "bubble": "오늘 서울 <b>4~13°C</b>,<br>초미세먼지 <b class=\"bad\">나쁨</b>이에요!"
