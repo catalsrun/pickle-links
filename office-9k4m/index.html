@@ -73,7 +73,7 @@ button{font-family:inherit}
 .bwho{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:-.1px;color:#4C9CC2}
 .bwho .mini{width:15px;height:15px;border-radius:5px;display:grid;place-items:center;font-size:9px;font-weight:900;color:#fff;
   background:linear-gradient(155deg,#BEE7F8,#6FC1E4);text-shadow:0 1px 1px rgba(38,110,142,.4)}
-.bubble p{margin:3px 0 0;font-size:12.5px;line-height:1.4;font-weight:700;letter-spacing:-.45px;color:#33291F}
+.bubble p{margin:3px 0 0;font-size:12.5px;line-height:1.4;font-weight:700;letter-spacing:-.45px;color:#33291F;word-break:keep-all;overflow-wrap:break-word}
 .bubble b{font-weight:800;color:#2B241C}
 .bubble b.bad{color:#C4553D}
 
@@ -113,7 +113,7 @@ button{font-family:inherit}
 .csub{margin:2px 0 0;font-size:9.5px;font-weight:700;letter-spacing:-.25px;color:#8A7761;opacity:.9;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clines{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-direction:column;gap:3px}
-.clines li{position:relative;padding-left:8px;font-size:10px;line-height:1.42;font-weight:600;letter-spacing:-.35px;color:#4C3F2F;
+.clines li{position:relative;padding-left:8px;font-size:10px;line-height:1.42;font-weight:600;letter-spacing:-.35px;color:#4C3F2F;word-break:keep-all;overflow-wrap:break-word;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .clines li::before{content:"";position:absolute;left:0;top:5px;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45}
 .more{margin-top:auto;width:100%;border:0;border-radius:11px;padding:8px 9px;cursor:pointer;
@@ -146,9 +146,9 @@ button{font-family:inherit}
 .st-blue{color:var(--blue);background:#E8F1FB;border:1px solid #D8E6F6}
 .st-green{color:var(--green);background:#E8F4EC;border:1px solid #D5EADD}
 .st-amber{color:var(--amber);background:#FBF1DE;border:1px solid #F5E4C6}
-.pdesc{margin:9px 0 0;font-size:10.5px;line-height:1.55;font-weight:600;letter-spacing:-.32px;color:#5A4A37}
+.pdesc{margin:9px 0 0;font-size:10.5px;line-height:1.55;font-weight:600;letter-spacing:-.32px;color:#5A4A37;word-break:keep-all;overflow-wrap:break-word}
 .pbul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
-.pbul li{position:relative;padding-left:11px;font-size:10px;line-height:1.45;letter-spacing:-.3px;color:#6B5946;font-weight:600}
+.pbul li{position:relative;padding-left:11px;font-size:10px;line-height:1.45;letter-spacing:-.3px;color:#6B5946;font-weight:600;word-break:keep-all;overflow-wrap:break-word}
 .pbul li::before{content:"";position:absolute;left:2px;top:5.5px;width:4px;height:4px;border-radius:50%;background:#D8C4A6}
 .plinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
 .plink{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:-.2px;
@@ -181,7 +181,7 @@ button{font-family:inherit}
   display:grid;place-items:center;margin-top:1px;transition:all .16s}
 .chk .box svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:all .16s}
 .chk .cb{flex:1 1 auto;min-width:0}
-.chk .cb b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.35px;line-height:1.3}
+.chk .cb b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.35px;line-height:1.3;word-break:keep-all;overflow-wrap:break-word}
 .chk .cb span{display:block;margin-top:2px;font-size:9.5px;font-weight:600;color:var(--sub);letter-spacing:-.2px}
 .due{flex:0 0 auto;font-size:8.5px;font-weight:800;padding:3px 7px;border-radius:99px;margin-top:1px;
   background:#FBF1DE;color:var(--amber);border:1px solid #F2E2C4;white-space:nowrap}
@@ -237,8 +237,8 @@ button{font-family:inherit}
 .srow{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line2)}
 .srow:last-child{border-bottom:0}
 .srow .k{flex:0 0 82px;font-size:9.5px;font-weight:800;color:#A08E75;letter-spacing:-.2px;padding-top:1px}
-.srow .v{flex:1 1 auto;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:-.3px;color:#3E3225}
-.snote{margin:10px 0 0;font-size:9.5px;line-height:1.55;color:#8A7860;font-weight:600;letter-spacing:-.2px}
+.srow .v{flex:1 1 auto;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:-.3px;color:#3E3225;word-break:keep-all;overflow-wrap:break-word}
+.snote{margin:10px 0 0;font-size:9.5px;line-height:1.55;color:#8A7860;font-weight:600;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:break-word}
 .slinks{display:flex;flex-direction:column;gap:7px;margin-top:13px}
 .slink{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:13px;
   font-size:11.5px;font-weight:800;letter-spacing:-.3px;background:#F4EBDD;color:#6B5333;border:1px solid #E9D9BF}
